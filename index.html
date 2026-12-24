@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лабораторная 6.4 — Инструментальные средства ИС</title>
+<style>
+  :root {
+    --bg-page: #f1f5f9;
+    --bg-card: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #dbeafe;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --success: #16a34a;
+    --radius-card: 16px;
+    --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --shadow-hover: 0 8px 28px rgba(37, 99, 235, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    padding: 0 0 60px;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .page-hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #3b82f6 100%);
+    color: #fff;
+    padding: 34px 24px;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 20px rgba(30, 58, 138, 0.25);
+  }
+  .page-hero-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .page-hero h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .page-hero p { margin: 0; font-size: 14px; opacity: 0.9; }
+  .hero-author {
+    margin-top: 8px !important;
+    font-size: 13px !important;
+    opacity: 0.85 !important;
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 4px 10px;
+    border-radius: 6px;
+    border-left: 3px solid rgba(255, 255, 255, 0.55);
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hero-badge {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s, transform 0.15s;
+  }
+  .hero-badge:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
+
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  .task {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+    padding: 24px 26px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-card);
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    scroll-margin-top: 20px;
+  }
+  .task:hover { box-shadow: var(--shadow-hover); border-color: #cbd5e1; }
+
+  .task-title {
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .task-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .task-tech {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  /* 1. Заголовки */
+  #task1 h1 { color: #b91c1c; font-size: 36px; text-align: center; margin: 12px 0; }
+  #task1 h2 { color: #15803d; font-size: 28px; text-align: left; margin: 12px 0; }
+  #task1 h3 { color: #1d4ed8; font-size: 22px; text-align: right; margin: 12px 0; }
+
+  /* 2. Абзацы */
+  #task2 p {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    line-height: 1.75;
+    margin: 14px 0;
+    color: #334155;
+  }
+  #task2 .highlight {
+    color: #b91c1c;
+    font-weight: 700;
+    background: #fef2f2;
+    padding: 8px 14px;
+    border-left: 4px solid #dc2626;
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* 3. Ссылки */
+  #task3 p { margin: 10px 0; }
+  #task3 a {
+    text-decoration: none;
+    color: var(--primary);
+    font-weight: 500;
+    transition: color 0.2s;
+    word-break: break-word;
+  }
+  #task3 a:hover { color: var(--danger); text-decoration: underline; }
+
+  /* 4. Списки */
+  #task4 ul, #task4 ol {
+    color: var(--primary-dark);
+    font-size: 19px;
+    padding-left: 40px;
+    list-style-position: inside;
+  }
+  #task4 li { margin-bottom: 14px; }
+
+  /* 5. Картинка */
+  #task5 figure {
+    margin: 0 0 16px;
+    display: inline-block;
+    max-width: 100%;
+    background: #f8fafc;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+  }
+  #task5 img {
+    width: 320px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    border: 3px solid #334155;
+    padding: 6px;
+    border-radius: 8px;
+    display: block;
+    background: #fff;
+    margin: 0 0 8px;
+  }
+  #task5 figcaption {
+    font-style: italic;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-size: 14px;
+    text-align: center;
+  }
+  #task5 .img-text { margin-top: 14px; color: #475569; }
+
+  /* 6. Таблица */
+  #task6 .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    max-width: 100%;
+  }
+  #task6 table { border-collapse: collapse; width: 100%; min-width: 360px; }
+  #task6 caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border-color);
+  }
+  #task6 th, #task6 td {
+    border: 1px solid var(--border-color);
+    padding: 12px 16px;
+    text-align: left;
+  }
+  #task6 th {
+    background: var(--primary-soft);
+    color: #1e3a8a;
+    font-weight: 700;
+    text-align: center;
+  }
+  #task6 td:nth-child(2) { text-align: center; }
+  #task6 td:nth-child(3) { text-align: right; }
+  #task6 tbody tr:nth-child(even) { background: #f8fafc; }
+  #task6 tbody tr:hover { background: #eff6ff; }
+
+  /* 7. Кнопка */
+  #task7 .btn {
+    background-color: #2563eb;
+    background-image: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    padding: 12px 26px;
+    border: 2px solid #1e40af;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    transition: all 0.2s ease;
+  }
+  #task7 .btn:hover {
+    background-color: #dc2626;
+    background-image: linear-gradient(135deg, #dc2626, #b91c1c);
+    border-color: #991b1b;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.3);
+  }
+  #task7 .btn:active { transform: translateY(0); }
+
+  /* 8. Навигация */
+  #task8 .menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  #task8 .menu a {
+    text-decoration: none;
+    color: var(--primary-dark);
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #eff6ff;
+    display: inline-block;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s;
+  }
+  #task8 .menu a:hover { background: var(--primary); color: #fff; }
+
+  /* 9. Блоки div */
+  #task9 .block { padding: 20px 22px; border-radius: 12px; font-weight: 500; }
+  #task9 .block1 {
+    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    color: #7f1d1d;
+    margin-bottom: 18px;
+    border: 1px solid #fca5a5;
+  }
+  #task9 .block2 {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: #1e3a8a;
+    border: 1px solid #93c5fd;
+  }
+
+  /* 10. Форма */
+  #task10 form { display: flex; flex-direction: column; gap: 14px; max-width: 360px; width: 100%; }
+  #task10 label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #334155; }
+  #task10 input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #task10 input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+  #task10 button {
+    padding: 11px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  #task10 button:hover { background: var(--primary-dark); }
+
+  /* 11. Горизонтальное меню */
+  #task11 .hmenu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+  #task11 .hmenu a {
+    text-decoration: none;
+    color: var(--primary-dark);
+    font-weight: 600;
+    padding: 6px 0;
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  #task11 .hmenu a:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* 12. Шапка и подвал */
+  #task12 .site-header {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    padding: 20px 24px;
+    font-size: 22px;
+    font-weight: 700;
+    border-radius: 12px 12px 0 0;
+  }
+  #task12 .site-main {
+    padding: 20px 24px;
+    background: #f8fafc;
+    border-left: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+  }
+  #task12 .site-main p { margin: 0; }
+  #task12 .site-footer {
+    background: #0f172a;
+    color: #cbd5e1;
+    padding: 14px 24px;
+    text-align: center;
+    font-size: 14px;
+    border-radius: 0 0 12px 12px;
+  }
+
+  /* 13. ID и классы */
+  #task13 #unique {
+    color: #7e22ce;
+    font-weight: 700;
+    font-size: 20px;
+    background: #f3e8ff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #d8b4fe;
+  }
+  #task13 .common {
+    color: #0f766e;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    padding: 8px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+
+  /* 14. Отступы и рамки */
+  #task14 .box {
+    width: 300px;
+    max-width: 100%;
+    padding: 20px;
+    margin: 24px;
+    border: 2px solid #d97706;
+    border-radius: 10px;
+    background: #fffbeb;
+    color: #78350f;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.12);
+  }
+
+  /* 15. Мини-страница */
+  #task15 .mini-frame {
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  #task15 .mini-header { background: #0f172a; color: #fff; padding: 18px 22px; }
+  #task15 .mini-menu { list-style: none; margin: 10px 0 0; padding: 0; display: flex; gap: 18px; }
+  #task15 .mini-menu a { color: #93c5fd; text-decoration: none; font-size: 14px; font-weight: 500; }
+  #task15 .mini-menu a:hover { color: #fff; }
+  #task15 .mini-main { padding: 22px; background: #f8fafc; }
+  #task15 .mini-main h4 { margin: 0 0 10px; font-size: 18px; }
+  #task15 .mini-footer {
+    background: #e2e8f0;
+    color: #475569;
+    padding: 12px 22px;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  /* 16. Счётчик */
+  #task16 .counter { text-align: center; padding: 16px 0; }
+  #task16 .t16-value {
+    font-size: 56px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-bottom: 18px;
+    line-height: 1;
+  }
+  #task16 button {
+    margin: 0 6px;
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  #task16 button:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+
+  /* 17–21 поля и кнопки */
+  .js-task input[type="text"],
+  .js-task input[type="password"] {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    max-width: 100%;
+  }
+  .js-task input[type="text"]:focus,
+  .js-task input[type="password"]:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  .js-task button {
+    padding: 10px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: background 0.2s, transform 0.15s;
+    max-width: 100%;
+  }
+  .js-task button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .js-result { margin-top: 10px; font-weight: 700; font-size: 16px; min-height: 24px; }
+
+  /* 19. Кнопки фона */
+  #task19 button { margin-right: 8px; }
+  #task19 #t19-red { background-color: #dc2626; }
+  #task19 #t19-red:hover { background-color: #b91c1c; }
+  #task19 #t19-blue { background-color: #2563eb; }
+  #task19 #t19-blue:hover { background-color: #1d4ed8; }
+  #task19 #t19-reset { background-color: #475569; }
+  #task19 #t19-reset:hover { background-color: #334155; }
+
+  /* 20. Список дел */
+  #task20 ul { padding-left: 24px; margin-top: 12px; }
+  #task20 li {
+    cursor: pointer;
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    transition: background 0.2s;
+    width: fit-content;
+    max-width: 100%;
+    word-break: break-word;
+  }
+  #task20 li:hover { background: #eff6ff; }
+
+  /* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
+  @media (max-width: 640px) {
+    body {
+      padding-bottom: 40px;
+    }
+
+    .page-hero {
+      padding: 24px 16px;
+      margin-bottom: 20px;
+    }
+    .page-hero-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .page-hero h1 {
+      font-size: 21px;
+      line-height: 1.25;
+    }
+    .page-hero p {
+      font-size: 13px;
+    }
+    .hero-author {
+      font-size: 12px !important;
+      line-height: 1.35;
+      display: block;
+      max-width: 100%;
+    }
+    .hero-actions {
+      width: 100%;
+      gap: 8px;
+    }
+    .hero-badge {
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+
+    .container {
+      padding: 0 12px;
+    }
+
+    .task {
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      border-radius: 14px;
+    }
+    .task:hover {
+      box-shadow: var(--shadow-card);
+    }
+
+    .task-title {
+      font-size: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      align-items: flex-start;
+    }
+    .task-num {
+      min-width: 30px;
+      height: 30px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+    .task-tech {
+      margin-left: 0;
+      font-size: 10px;
+      padding: 3px 7px;
+    }
+
+    /* 1 */
+    #task1 h1 { font-size: 27px; margin: 10px 0; }
+    #task1 h2 { font-size: 22px; margin: 10px 0; }
+    #task1 h3 { font-size: 18px; margin: 10px 0; }
+
+    /* 2 */
+    #task2 p { font-size: 16px; line-height: 1.65; }
+    #task2 .highlight { padding: 8px 10px; }
+
+    /* 3 */
+    #task3 a { font-size: 15px; }
+
+    /* 4 */
+    #task4 ul, #task4 ol {
+      font-size: 17px;
+      padding-left: 22px;
+    }
+    #task4 li { margin-bottom: 12px; }
+
+    /* 5 */
+    #task5 figure {
+      display: block;
+      padding: 10px;
+      border-radius: 12px;
+    }
+    #task5 img {
+      width: 100%;
+      max-width: 100%;
+      padding: 4px;
+    }
+    #task5 figcaption { font-size: 13px; }
+    #task5 .img-text { font-size: 15px; }
+
+    /* 6 */
+    #task6 th, #task6 td {
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    /* 7 */
+    #task7 .btn {
+      width: 100%;
+      padding: 13px 20px;
+      font-size: 16px;
+    }
+
+    /* 8 */
+    #task8 .menu { gap: 8px; }
+    #task8 .menu a { padding: 9px 14px; font-size: 14px; }
+
+    /* 9 */
+    #task9 .block { padding: 16px 18px; font-size: 15px; }
+
+    /* 10 */
+    #task10 form { max-width: 100%; }
+    #task10 button { width: 100%; padding: 12px 16px; font-size: 16px; }
+
+    /* 11 */
+    #task11 .hmenu { gap: 14px; }
+    #task11 .hmenu a { font-size: 15px; }
+
+    /* 12 */
+    #task12 .site-header { padding: 16px; font-size: 18px; }
+    #task12 .site-main { padding: 16px; }
+    #task12 .site-footer { padding: 12px 16px; font-size: 13px; }
+
+    /* 13 */
+    #task13 #unique { font-size: 17px; padding: 10px 12px; }
+    #task13 .common { padding: 8px 12px; }
+
+    /* 14 */
+    #task14 .box {
+      width: 100%;
+      margin: 16px 0;
+      padding: 16px;
+    }
+
+    /* 15 */
+    #task15 .mini-header { padding: 16px; }
+    #task15 .mini-main { padding: 16px; }
+    #task15 .mini-footer { padding: 12px 16px; }
+    #task15 .mini-menu { gap: 14px; }
+
+    /* 16 */
+    #task16 .counter { padding: 8px 0; }
+    #task16 .t16-value { font-size: 46px; margin-bottom: 14px; }
+    #task16 button {
+      margin: 4px;
+      padding: 10px 16px;
+      font-size: 15px;
+    }
+
+    /* 17–21 */
+    .js-task input[type="text"],
+    .js-task input[type="password"] {
+      display: block;
+      width: 100%;
+      margin-right: 0;
+      margin-bottom: 10px;
+      font-size: 16px;
+      padding: 11px 12px;
+    }
+    .js-task button {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 12px 16px;
+      font-size: 16px;
+    }
+    .js-task button:hover {
+      transform: none;
+    }
+    .js-result {
+      font-size: 15px;
+    }
+
+    /* 19 */
+    #task19 button {
+      width: 100%;
+      margin-right: 0;
+      margin-bottom: 10px;
+    }
+    #task19 button:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 20 */
+    #task20 ul { padding-left: 18px; }
+    #task20 li { width: auto; }
+  }
+
+  @media (max-width: 380px) {
+    .page-hero h1 { font-size: 19px; }
+    .task-title { font-size: 15px; }
+    #task16 button { padding: 9px 12px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-hero">
+  <div class="page-hero-inner">
+    <div>
+      <h1>Лабораторная работа 6.4</h1>
+      <p>Инструментальные средства информационных систем — HTML, CSS, JavaScript</p>
+      <p class="hero-author">Выполнил: сержант 2243 учебной группы Горбачев К.А.</p>
+    </div>
+    <div class="hero-actions">
+      <a class="hero-badge" href="#task1">Вёрстка: 1–15</a>
+      <a class="hero-badge" href="#task16">Интерактив: 16–21</a>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- 1 -->
+<section id="task1" class="task">
+  <h2 class="task-title"><span class="task-num">01</span> Оформление заголовков <span class="task-tech">HTML + CSS</span></h2>
+  <h1>Главный заголовок первого уровня</h1>
+  <h2>Заголовок второго уровня</h2>
+  <h3>Заголовок третьего уровня</h3>
+</section>
+
+<!-- 2 -->
+<section id="task2" class="task">
+  <h2 class="task-title"><span class="task-num">02</span> Оформление абзацев <span class="task-tech">HTML + CSS</span></h2>
+  <p>Первый абзац текста. Здесь несколько предложений для демонстрации шрифта, размера и межстрочного интервала.</p>
+  <p class="highlight">Второй абзац выделен цветом и жирным начертанием.</p>
+  <p>Третий абзац текста. Проверяем отступы между абзацами и читаемость текста.</p>
+</section>
+
+<!-- 3 -->
+<section id="task3" class="task">
+  <h2 class="task-title"><span class="task-num">03</span> Ссылки и их оформление <span class="task-tech">HTML + CSS</span></h2>
+  <p><a href="page1.html">Перейти на отдельную страницу page1.html</a></p>
+  <p><a href="page2.html">Перейти на отдельную страницу page2.html</a></p>
+  <p><a href="#task1">Перейти к задаче 1 (раздел на этой странице)</a></p>
+  <p><a href="#section-anchor">Перейти к разделу 1</a></p>
+  <h2 id="section-anchor">Раздел 1</h2>
+  <p>Текст раздела для проверки якорной ссылки.</p>
+</section>
+
+<!-- 4 -->
+<section id="task4" class="task">
+  <h2 class="task-title"><span class="task-num">04</span> Списки <span class="task-tech">HTML + CSS</span></h2>
+  <ul>
+    <li>Первый пункт маркированного списка</li>
+    <li>Второй пункт маркированного списка</li>
+    <li>Третий пункт маркированного списка</li>
+  </ul>
+  <ol>
+    <li>Первый пункт нумерованного списка</li>
+    <li>Второй пункт нумерованного списка</li>
+    <li>Третий пункт нумерованного списка</li>
+  </ol>
+</section>
+
+<!-- 5 -->
+<section id="task5" class="task">
+  <h2 class="task-title"><span class="task-num">05</span> Картинка и её оформление <span class="task-tech">HTML + CSS</span></h2>
+  <figure>
+    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='260' viewBox='0 0 400 260'><rect width='400' height='260' rx='12' fill='%23e0f2fe'/><circle cx='340' cy='50' r='28' fill='%23fde047'/><ellipse cx='90' cy='55' rx='45' ry='18' fill='%23ffffff' opacity='0.85'/><ellipse cx='200' cy='210' rx='75' ry='45' fill='%23795548'/><path d='M155 175 C150 130 190 115 235 125 C255 130 265 145 250 150 C230 155 215 140 195 145 C175 150 170 175 172 190 Z' fill='%23facc15' stroke='%23ca8a04' stroke-width='3'/><circle cx='130' cy='95' r='28' fill='%23795548'/><circle cx='130' cy='95' r='16' fill='%23d7ccc8'/><circle cx='270' cy='95' r='28' fill='%23795548'/><circle cx='270' cy='95' r='16' fill='%23d7ccc8'/><circle cx='200' cy='105' r='62' fill='%23795548'/><ellipse cx='200' cy='118' rx='42' ry='36' fill='%23d7ccc8'/><circle cx='183' cy='100' r='8' fill='%231f2937'/><circle cx='217' cy='100' r='8' fill='%231f2937'/><circle cx='185' cy='98' r='2.5' fill='%23ffffff'/><circle cx='219' cy='98' r='2.5' fill='%23ffffff'/><ellipse cx='200' cy='116' rx='8' ry='5' fill='%235d4037'/><path d='M186 130 Q200 142 214 130' fill='none' stroke='%235d4037' stroke-width='3' stroke-linecap='round'/><circle cx='168' cy='165' r='14' fill='%23795548'/><circle cx='232' cy='150' r='14' fill='%23795548'/></svg>" alt="Обезьяна с бананом">
+    <figcaption>Подпись: на изображении показана обезьяна с бананом.</figcaption>
+  </figure>
+  <p class="img-text">Поясняющий текст после изображения для проверки отступов от картинки.</p>
+</section>
+
+<!-- 6 -->
+<section id="task6" class="task">
+  <h2 class="task-title"><span class="task-num">06</span> Таблица <span class="task-tech">HTML + CSS</span></h2>
+  <div class="table-wrap">
+    <table>
+      <caption>Пример таблицы 3×3 с заголовками и данными</caption>
+      <thead>
+        <tr><th>Столбец 1</th><th>Столбец 2</th><th>Столбец 3</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Данные 1</td><td>Данные 2</td><td>Данные 3</td></tr>
+        <tr><td>Данные 4</td><td>Данные 5</td><td>Данные 6</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="task7" class="task">
+  <h2 class="task-title"><span class="task-num">07</span> Кнопка <span class="task-tech">HTML + CSS</span></h2>
+  <button class="btn" type="button">Нажми меня</button>
+</section>
+
+<!-- 8 -->
+<section id="task8" class="task">
+  <h2 class="task-title"><span class="task-num">08</span> Навигация <span class="task-tech">HTML + CSS</span></h2>
+  <nav>
+    <ul class="menu">
+      <li><a href="#task1">Главная</a></li>
+      <li><a href="#task2">О нас</a></li>
+      <li><a href="#task3">Контакты</a></li>
+    </ul>
+  </nav>
+</section>
+
+<!-- 9 -->
+<section id="task9" class="task">
+  <h2 class="task-title"><span class="task-num">09</span> Блоки div <span class="task-tech">HTML + CSS</span></h2>
+  <div class="block block1">Текст первого блока</div>
+  <div class="block block2">Текст второго блока</div>
+</section>
+
+<!-- 10 -->
+<section id="task10" class="task">
+  <h2 class="task-title"><span class="task-num">10</span> Форма <span class="task-tech">HTML + CSS</span></h2>
+  <form onsubmit="event.preventDefault(); alert('Форма отправлена (демо)');">
+    <label>Имя
+      <input type="text" name="name" placeholder="Введите имя">
+    </label>
+    <label>Email
+      <input type="email" name="email" placeholder="example@mail.com">
+    </label>
+    <button type="submit">Отправить</button>
+  </form>
+</section>
+
+<!-- 11 -->
+<section id="task11" class="task">
+  <h2 class="task-title"><span class="task-num">11</span> Горизонтальное меню <span class="task-tech">HTML + CSS</span></h2>
+  <ul class="hmenu">
+    <li><a href="#task1">Пункт 1</a></li>
+    <li><a href="#task2">Пункт 2</a></li>
+    <li><a href="#task3">Пункт 3</a></li>
+  </ul>
+</section>
+
+<!-- 12 -->
+<section id="task12" class="task">
+  <h2 class="task-title"><span class="task-num">12</span> Шапка и подвал <span class="task-tech">HTML + CSS</span></h2>
+  <div>
+    <header class="site-header">Название сайта</header>
+    <main class="site-main"><p>Основной текст страницы.</p></main>
+    <footer class="site-footer">© 2026 Все права защищены</footer>
+  </div>
+</section>
+
+<!-- 13 -->
+<section id="task13" class="task">
+  <h2 class="task-title"><span class="task-num">13</span> ID и классы <span class="task-tech">HTML + CSS</span></h2>
+  <div id="unique">Элемент с идентификатором</div>
+  <p class="common">Первый элемент с классом</p>
+  <p class="common">Второй элемент с классом</p>
+</section>
+
+<!-- 14 -->
+<section id="task14" class="task">
+  <h2 class="task-title"><span class="task-num">14</span> Отступы и рамки <span class="task-tech">HTML + CSS</span></h2>
+  <div class="box">Текст внутри блока</div>
+</section>
+
+<!-- 15 -->
+<section id="task15" class="task">
+  <h2 class="task-title"><span class="task-num">15</span> Мини-страница <span class="task-tech">HTML + CSS</span></h2>
+  <div class="mini-frame">
+    <header class="mini-header">
+      <h3 style="margin:0;">Мой сайт</h3>
+      <nav>
+        <ul class="mini-menu">
+          <li><a href="#task15">Главная</a></li>
+          <li><a href="#task15">О сайте</a></li>
+        </ul>
+      </nav>
+    </header>
+    <div class="mini-main">
+      <h4>Добро пожаловать</h4>
+      <p>Это основной абзац текста мини-страницы.</p>
+      <ul>
+        <li>Первый пункт списка</li>
+        <li>Второй пункт списка</li>
+      </ul>
+    </div>
+    <footer class="mini-footer">© 2026 Мой сайт</footer>
+  </div>
+</section>
+
+<!-- 16 -->
+<section id="task16" class="task js-task">
+  <h2 class="task-title"><span class="task-num">16</span> Счётчик кликов <span class="task-tech">JS</span></h2>
+  <div class="counter">
+    <div id="t16-value" class="t16-value">0</div>
+    <div>
+      <button id="t16-minus" type="button">-1</button>
+      <button id="t16-reset" type="button">Сброс</button>
+      <button id="t16-plus" type="button">+1</button>
+    </div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section id="task17" class="task js-task">
+  <h2 class="task-title"><span class="task-num">17</span> Приветствие по имени <span class="task-tech">JS</span></h2>
+  <input id="t17-name" type="text" placeholder="Введите имя">
+  <button id="t17-btn" type="button">Приветствовать</button>
+  <div id="t17-result" class="js-result"></div>
+</section>
+
+<!-- 18 -->
+<section id="task18" class="task js-task">
+  <h2 class="task-title"><span class="task-num">18</span> Калькулятор сложения двух чисел <span class="task-tech">JS</span></h2>
+  <input id="t18-num1" type="text" placeholder="Первое число">
+  <input id="t18-num2" type="text" placeholder="Второе число">
+  <button id="t18-btn" type="button">Сложить</button>
+  <div id="t18-result" class="js-result"></div>
+</section>
+
+<!-- 19 -->
+<section id="task19" class="task js-task">
+  <h2 class="task-title"><span class="task-num">19</span> Смена цвета фона по кнопкам <span class="task-tech">JS</span></h2>
+  <button id="t19-red" type="button">Красный фон</button>
+  <button id="t19-blue" type="button">Синий фон</button>
+  <button id="t19-reset" type="button">Сбросить</button>
+</section>
+
+<!-- 20 -->
+<section id="task20" class="task js-task">
+  <h2 class="task-title"><span class="task-num">20</span> Список дел <span class="task-tech">JS</span></h2>
+  <input id="t20-input" type="text" placeholder="Новое дело">
+  <button id="t20-add" type="button">Добавить</button>
+  <ul id="t20-list"></ul>
+</section>
+
+<!-- 21 -->
+<section id="task21" class="task js-task">
+  <h2 class="task-title"><span class="task-num">21</span> Проверка пароля <span class="task-tech">JS</span></h2>
+  <input id="t21-pass1" type="password" placeholder="Пароль">
+  <input id="t21-pass2" type="password" placeholder="Повторите пароль">
+  <button id="t21-check" type="button">Проверить</button>
+  <div id="t21-result" class="js-result"></div>
+</section>
+
+</div>
+
+<script>
+  // 16. Счётчик кликов
+  (function () {
+    const el = document.getElementById('t16-value');
+    let count = 0;
+    const render = () => { el.textContent = count; };
+    document.getElementById('t16-plus').addEventListener('click', () => { count++; render(); });
+    document.getElementById('t16-minus').addEventListener('click', () => { count--; render(); });
+    document.getElementById('t16-reset').addEventListener('click', () => { count = 0; render(); });
+  })();
+
+  // 17. Приветствие по имени
+  (function () {
+    const input = document.getElementById('t17-name');
+    const result = document.getElementById('t17-result');
+    const greet = () => {
+      const name = input.value.trim();
+      if (name === '') {
+        result.textContent = 'Введите имя';
+        result.style.color = '#dc2626';
+      } else {
+        result.textContent = 'Привет, ' + name + '!';
+        result.style.color = '#16a34a';
+      }
+    };
+    document.getElementById('t17-btn').addEventListener('click', greet);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') greet(); });
+  })();
+
+  // 18. Калькулятор сложения двух чисел
+  (function () {
+    const v1El = document.getElementById('t18-num1');
+    const v2El = document.getElementById('t18-num2');
+    const result = document.getElementById('t18-result');
+    const calc = () => {
+      const v1 = v1El.value.trim().replace(',', '.');
+      const v2 = v2El.value.trim().replace(',', '.');
+      const n1 = Number(v1);
+      const n2 = Number(v2);
+      if (v1 === '' || v2 === '' || !Number.isFinite(n1) || !Number.isFinite(n2)) {
+        result.textContent = 'Введите два числа';
+        result.style.color = '#dc2626';
+      } else {
+        result.textContent = String(n1 + n2);
+        result.style.color = '#16a34a';
+      }
+    };
+    document.getElementById('t18-btn').addEventListener('click', calc);
+    [v1El, v2El].forEach(el => el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') calc();
+    }));
+  })();
+
+  // 19. Смена цвета фона по кнопкам (сброс — белый, строго по заданию)
+  (function () {
+    document.getElementById('t19-red').addEventListener('click', () => {
+      document.body.style.backgroundColor = '#fee2e2';
+    });
+    document.getElementById('t19-blue').addEventListener('click', () => {
+      document.body.style.backgroundColor = '#dbeafe';
+    });
+    document.getElementById('t19-reset').addEventListener('click', () => {
+      document.body.style.backgroundColor = '#ffffff';
+    });
+  })();
+
+  // 20. Список дел
+  (function () {
+    const input = document.getElementById('t20-input');
+    const list = document.getElementById('t20-list');
+    const add = () => {
+      const text = input.value.trim();
+      if (text === '') return;
+      const li = document.createElement('li');
+      li.textContent = text;
+      li.addEventListener('click', () => {
+        li.style.textDecoration =
+          li.style.textDecoration === 'line-through' ? 'none' : 'line-through';
+        li.style.opacity = li.style.textDecoration === 'line-through' ? '0.6' : '1';
+      });
+      list.appendChild(li);
+      input.value = '';
+    };
+    document.getElementById('t20-add').addEventListener('click', add);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+  })();
+
+  // 21. Проверка пароля
+  (function () {
+    const p1El = document.getElementById('t21-pass1');
+    const p2El = document.getElementById('t21-pass2');
+    const result = document.getElementById('t21-result');
+    const check = () => {
+      const p1 = p1El.value;
+      const p2 = p2El.value;
+      if (p1.length < 4) {
+        result.textContent = 'Пароль слишком короткий';
+        result.style.color = '#dc2626';
+      } else if (p1 !== p2) {
+        result.textContent = 'Пароли не совпадают';
+        result.style.color = '#dc2626';
+      } else {
+        result.textContent = 'Пароли совпадают';
+        result.style.color = '#16a34a';
+      }
+    };
+    document.getElementById('t21-check').addEventListener('click', check);
+    [p1El, p2El].forEach(el => el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') check();
+    }));
+  })();
+</script>
+</body>
+</html>
